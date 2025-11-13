@@ -11,13 +11,13 @@ __device__ float3 body_body_interaction(float4 b_i, float4 b_j, float3 a_i);
 
 __device__ float3 tile_calc(float4 pos, float3 acc);
 
-__global__ void calc_forces(void *x_d, void *acc_d, int N);
+__global__ void calc_forces(const float4 *x_d, float4 *acc_d, int N);
 
 __global__ void update_positions(float4 *x_d, float4 *vel_d, const float4 *acc_d, int N, float dt);
 
 __device__ float3 body_body_interaction(float4 b_i, float4 b_j, float3 a_i);
 
-__global__ void calc_forces(void *x_d, void *acc_d, int N);
+__global__ void calc_forces(const float4 *x_d, float4 *acc_d, int N);
 
 __global__ void update_positions(float4 *x_d, float4 *vel_d, const float4 *acc_d, int N, float dt);
 
@@ -163,22 +163,19 @@ __device__ float3 tile_calc(const float4 pos, float3 acc) {
     return acc;
 }
 
-__global__ void calc_forces(void *x_d, void *acc_d, int N) {
+__global__ void calc_forces(const float4 *x_d, float4 *acc_d, const int N) {
     int i, tile;
     extern __shared__ float4 pos_s[];
 
-    const auto * __restrict__ x_glob = (float4 *) x_d;
-    auto *a_glob = (float4 *) acc_d;
-
     const int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    const float4 pos = (tid < N) ? x_glob[tid] : (float4){0.0f, 0.0f, 0.0f, 0.0f};
+    const float4 pos = (tid < N) ? x_d[tid] : (float4){0.0f, 0.0f, 0.0f, 0.0f};
 
     float3 acc = {0.0f, 0.0f, 0.0f};
 
     for (i = 0, tile = 0; i < N; i += blockDim.x, tile++) {
         int idx = tile * blockDim.x + threadIdx.x;
         if (idx < N) {
-            pos_s[threadIdx.x] = x_glob[idx];
+            pos_s[threadIdx.x] = x_d[idx];
         } else {
             pos_s[threadIdx.x] = (float4){0.0f, 0.0f, 0.0f, 0.0f};
         }
@@ -189,8 +186,7 @@ __global__ void calc_forces(void *x_d, void *acc_d, int N) {
     }
 
     if (tid < N) {
-        const float4 acc4 = {acc.x, acc.y, acc.z, 0.0f};
-        a_glob[tid] = acc4;
+        acc_d[tid] = (float4) {acc.x, acc.y, acc.z, 0.0f};
     }
 }
 
