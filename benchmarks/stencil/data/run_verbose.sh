@@ -13,6 +13,17 @@ NUM_ITERS=(10 20 50 100)
 
 OUTPUT_CSV="results.csv"
 
+# Check if source files exist
+if [ ! -f "$SINGLE_SRC" ]; then
+    echo "Error: Single-GPU source file not found: $SINGLE_SRC"
+    exit 1
+fi
+
+if [ ! -f "$MULTI_SRC" ]; then
+    echo "Error: Multi-GPU source file not found: $MULTI_SRC"
+    exit 1
+fi
+
 # Compile the programs
 echo "=========================================="
 echo "Compiling programs..."
@@ -68,8 +79,15 @@ for grid_size in "${GRID_SIZES[@]}"; do
                 echo "  [Single GPU 0] Running..."
                 (
                     gpu0_time=$( { time ./$SINGLE_OUT "$grid_size" "$iters" 0 0 >> "$LOG_FILE" 2>&1; } 2>&1 )
-                    echo "Single,$grid_size,$iters,$((run * 2 - 1)),$gpu0_time" >> $OUTPUT_CSV
-                    echo "$gpu0_time" > /tmp/gpu0_time_${grid_size}_${iters}_${run}
+                    exit_code=$?
+                    if [ $exit_code -eq 0 ] && [ -n "$gpu0_time" ]; then
+                        echo "Single,$grid_size,$iters,$((run * 2 - 1)),$gpu0_time" >> $OUTPUT_CSV
+                        echo "$gpu0_time" > /tmp/gpu0_time_${grid_size}_${iters}_${run}
+                    else
+                        echo "ERROR: Single GPU 0 run failed for GridSize=$grid_size, Iters=$iters, Run=$((run * 2 - 1))" >> "$LOG_FILE"
+                        echo "Single,$grid_size,$iters,$((run * 2 - 1)),FAILED" >> $OUTPUT_CSV
+                        echo "FAILED" > /tmp/gpu0_time_${grid_size}_${iters}_${run}
+                    fi
                     echo "" >> "$LOG_FILE"
                 ) &
                 GPU0_PID=$!
@@ -79,8 +97,15 @@ for grid_size in "${GRID_SIZES[@]}"; do
                 echo "  [Single GPU 1] Running..."
                 (
                     gpu1_time=$( { time ./$SINGLE_OUT "$grid_size" "$iters" 0 1 >> "$LOG_FILE" 2>&1; } 2>&1 )
-                    echo "Single,$grid_size,$iters,$((run * 2)),$gpu1_time" >> $OUTPUT_CSV
-                    echo "$gpu1_time" > /tmp/gpu1_time_${grid_size}_${iters}_${run}
+                    exit_code=$?
+                    if [ $exit_code -eq 0 ] && [ -n "$gpu1_time" ]; then
+                        echo "Single,$grid_size,$iters,$((run * 2)),$gpu1_time" >> $OUTPUT_CSV
+                        echo "$gpu1_time" > /tmp/gpu1_time_${grid_size}_${iters}_${run}
+                    else
+                        echo "ERROR: Single GPU 1 run failed for GridSize=$grid_size, Iters=$iters, Run=$((run * 2))" >> "$LOG_FILE"
+                        echo "Single,$grid_size,$iters,$((run * 2)),FAILED" >> $OUTPUT_CSV
+                        echo "FAILED" > /tmp/gpu1_time_${grid_size}_${iters}_${run}
+                    fi
                     echo "" >> "$LOG_FILE"
                 ) &
                 GPU1_PID=$!
@@ -93,24 +118,39 @@ for grid_size in "${GRID_SIZES[@]}"; do
             if [[ $run -eq 1 || $run -eq 2 ]]; then
                 if [ -f /tmp/gpu0_time_${grid_size}_${iters}_${run} ]; then
                     gpu0_time=$(cat /tmp/gpu0_time_${grid_size}_${iters}_${run})
-                    single_times+=($gpu0_time)
-                    echo "  [Single GPU 0] Time: ${gpu0_time}s"
+                    if [ "$gpu0_time" != "FAILED" ]; then
+                        single_times+=($gpu0_time)
+                        echo "  [Single GPU 0] Time: ${gpu0_time}s"
+                    else
+                        echo "  [Single GPU 0] FAILED"
+                    fi
                     rm -f /tmp/gpu0_time_${grid_size}_${iters}_${run}
                 fi
                 if [ -f /tmp/gpu1_time_${grid_size}_${iters}_${run} ]; then
                     gpu1_time=$(cat /tmp/gpu1_time_${grid_size}_${iters}_${run})
-                    single_times+=($gpu1_time)
-                    echo "  [Single GPU 1] Time: ${gpu1_time}s"
+                    if [ "$gpu1_time" != "FAILED" ]; then
+                        single_times+=($gpu1_time)
+                        echo "  [Single GPU 1] Time: ${gpu1_time}s"
+                    else
+                        echo "  [Single GPU 1] FAILED"
+                    fi
                     rm -f /tmp/gpu1_time_${grid_size}_${iters}_${run}
                 fi
             fi
 
             echo "  [Multi GPU (2 devices)] Running..."
             multi_time=$( { time ./$MULTI_OUT "$grid_size" "$iters" 0 2 >> "$LOG_FILE" 2>&1; } 2>&1 )
-            echo "Multi,$grid_size,$iters,$run,$multi_time" >> $OUTPUT_CSV
+            exit_code=$?
+            if [ $exit_code -eq 0 ] && [ -n "$multi_time" ]; then
+                echo "Multi,$grid_size,$iters,$run,$multi_time" >> $OUTPUT_CSV
+                multi_times+=($multi_time)
+                echo "  [Multi GPU (2 devices)] Time: ${multi_time}s"
+            else
+                echo "ERROR: Multi-GPU run failed for GridSize=$grid_size, Iters=$iters, Run=$run" >> "$LOG_FILE"
+                echo "Multi,$grid_size,$iters,$run,FAILED" >> $OUTPUT_CSV
+                echo "  [Multi GPU (2 devices)] FAILED"
+            fi
             echo "" >> "$LOG_FILE"
-            multi_times+=($multi_time)
-            echo "  [Multi GPU (2 devices)] Time: ${multi_time}s"
             
             # Calculate and display speedup for this run (if we have single GPU times)
             if [ ${#single_times[@]} -gt 0 ]; then
