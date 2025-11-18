@@ -64,10 +64,10 @@ int verify_results(float *gpu_result, float *cpu_result, unsigned int N, float t
 }
 
 // 2D Heat distribution kernel with halo handling
-__global__ void heat_dist_kernel(const float *old_plg,
-                                 float *new_plg,
-                                 const float *halo_top,
-                                 const float *halo_bottom,
+__global__ void heat_dist_kernel(const float *__restrict__ old_plg,
+                                 float *__restrict__ new_plg,
+                                 const float *__restrict__ halo_top,
+                                 const float *__restrict__ halo_bottom,
                                  int N, int local_rows, int row_offset,
                                  bool has_top_halo, bool has_bottom_halo) {
   // Each thread processes one element
