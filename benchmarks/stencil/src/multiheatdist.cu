@@ -1,3 +1,4 @@
+#include "common.h"
 #include <cuda.h>
 #include <limits.h>
 #include <math.h>
@@ -5,8 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-
-#define THREADS_PER_BLOCK 256
 
 static void cudaCheck(const cudaError_t err, const char *file, const int line) {
   if (err != cudaSuccess) {
@@ -20,40 +19,33 @@ static void cudaCheck(const cudaError_t err, const char *file, const int line) {
 
 #define index(i, j, N) ((i) * (N) + (j))
 
-// Sequential CPU Jacobi iteration for verification
-void seq_jacobi_2d(float *u, const float *b, unsigned int N, unsigned int iterations) {
-  float *u_new = (float *)malloc(N * N * sizeof(float));
-  if (!u_new) {
-    fprintf(stderr, "Cannot allocate u_new array\n");
+// Sequential CPU heat distribution for verification
+void seq_heat_dist(float *playground, unsigned int N, unsigned int iterations) {
+  int i, j, k;
+  int upper = N - 1;
+  unsigned int num_bytes = N * N * sizeof(float);
+  
+  float *temp = (float *)calloc(N * N, sizeof(float));
+  if (!temp) {
+    fprintf(stderr, "Cannot allocate temp %u x %u array\n", N, N);
     exit(1);
   }
   
-  for (unsigned int iter = 0; iter < iterations; iter++) {
-    for (unsigned int i = 1; i < N - 1; i++) {
-      for (unsigned int j = 1; j < N - 1; j++) {
-        u_new[index(i, j, N)] = 0.25f * (
-          u[index(i - 1, j, N)] + u[index(i + 1, j, N)] +
-          u[index(i, j - 1, N)] + u[index(i, j + 1, N)] + b[index(i, j, N)]
-        );
+  memcpy((void *)temp, (void *)playground, num_bytes);
+  
+  for (k = 0; k < iterations; k++) {
+    for (i = 1; i < upper; i++) {
+      for (j = 1; j < upper; j++) {
+        temp[index(i, j, N)] = (playground[index(i - 1, j, N)] + 
+                                playground[index(i + 1, j, N)] + 
+                                playground[index(i, j - 1, N)] + 
+                                playground[index(i, j + 1, N)]) / 4.0f;
       }
     }
-    // Swap pointers
-    float *tmp = u;
-    u = u_new;
-    u_new = tmp;
+    memcpy((void *)playground, (void *)temp, num_bytes);
   }
   
-  // If odd number of iterations, copy back
-  if (iterations % 2 == 1) {
-    for (unsigned int i = 0; i < N * N; i++) {
-      u_new[i] = u[i];
-    }
-    float *tmp = u;
-    u = u_new;
-    u_new = tmp;
-  }
-  
-  free(u_new);
+  free(temp);
 }
 
 // Verification function
@@ -71,12 +63,11 @@ int verify_results(float *gpu_result, float *cpu_result, unsigned int N, float t
   return 1;
 }
 
-// 2D Jacobi kernel with halo handling
-__global__ void jacobi_2d_kernel(const float *__restrict__ u_old,
-                                 float *__restrict__ u_new,
-                                 const float *__restrict__ b,
-                                 const float *__restrict__ halo_top,
-                                 const float *__restrict__ halo_bottom,
+// 2D Heat distribution kernel with halo handling
+__global__ void heat_dist_kernel(const float *old_plg,
+                                 float *new_plg,
+                                 const float *halo_top,
+                                 const float *halo_bottom,
                                  int N, int local_rows, int row_offset,
                                  bool has_top_halo, bool has_bottom_halo) {
   // Each thread processes one element
@@ -88,14 +79,14 @@ __global__ void jacobi_2d_kernel(const float *__restrict__ u_old,
     int local_j = idx % N;
     int global_i = row_offset + local_i;
     
-    // Skip global boundaries and column boundaries
+    // Skip global boundaries and column boundaries (same as heatdist.cu)
     if (global_i > 0 && global_i < N - 1 && local_j > 0 && local_j < N - 1) {
       // Get neighbors, using halos if needed
       float up, down, left, right;
       
       // Up neighbor
       if (local_i > 0) {
-        up = u_old[(local_i - 1) * N + local_j];
+        up = old_plg[(local_i - 1) * N + local_j];
       } else if (has_top_halo && halo_top != NULL) {
         up = halo_top[local_j];
       } else {
@@ -104,7 +95,7 @@ __global__ void jacobi_2d_kernel(const float *__restrict__ u_old,
       
       // Down neighbor
       if (local_i < local_rows - 1) {
-        down = u_old[(local_i + 1) * N + local_j];
+        down = old_plg[(local_i + 1) * N + local_j];
       } else if (has_bottom_halo && halo_bottom != NULL) {
         down = halo_bottom[local_j];
       } else {
@@ -112,13 +103,14 @@ __global__ void jacobi_2d_kernel(const float *__restrict__ u_old,
       }
       
       // Left and right neighbors (always in local memory)
-      left = u_old[local_i * N + (local_j - 1)];
-      right = u_old[local_i * N + (local_j + 1)];
+      left = old_plg[local_i * N + (local_j - 1)];
+      right = old_plg[local_i * N + (local_j + 1)];
       
-      u_new[idx] = 0.25f * (up + down + left + right + b[idx]);
+      // Heat distribution stencil: average of 4 neighbors (same as heatdist.cu)
+      new_plg[idx] = (up + down + left + right) / 4.0f;
     } else if (idx < total_elements) {
       // Copy boundary values unchanged
-      u_new[idx] = u_old[idx];
+      new_plg[idx] = old_plg[idx];
     }
   }
 }
@@ -163,8 +155,8 @@ void setup_p2p_access(int num_gpus, bool *use_p2p) {
   }
 }
 
-// Multi-GPU 2D Jacobi solver
-void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
+// Multi-GPU 2D Heat Distribution
+void multi_gpu_heat_dist(float *playground, unsigned int N,
                          unsigned int iterations, int num_gpus) {
   // Calculate row partitioning
   int base_rows = N / num_gpus;
@@ -180,9 +172,8 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
   }
   
   // Per-GPU device arrays
-  float **u_old_d = (float **)malloc(num_gpus * sizeof(float *));
-  float **u_new_d = (float **)malloc(num_gpus * sizeof(float *));
-  float **b_d = (float **)malloc(num_gpus * sizeof(float *));
+  float **old_plg_d = (float **)malloc(num_gpus * sizeof(float *));
+  float **new_plg_d = (float **)malloc(num_gpus * sizeof(float *));
   float **halo_top_d = (float **)malloc(num_gpus * sizeof(float *));
   float **halo_bottom_d = (float **)malloc(num_gpus * sizeof(float *));
   
@@ -210,9 +201,8 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
     size_t local_bytes = local_N * sizeof(float);
     
     // Allocate device memory
-    CUDA_CHECK(cudaMalloc((void **)&u_old_d[g], local_bytes));
-    CUDA_CHECK(cudaMalloc((void **)&u_new_d[g], local_bytes));
-    CUDA_CHECK(cudaMalloc((void **)&b_d[g], local_bytes));
+    CUDA_CHECK(cudaMalloc((void **)&old_plg_d[g], local_bytes));
+    CUDA_CHECK(cudaMalloc((void **)&new_plg_d[g], local_bytes));
     CUDA_CHECK(cudaMalloc((void **)&halo_top_d[g], N * sizeof(float)));
     CUDA_CHECK(cudaMalloc((void **)&halo_bottom_d[g], N * sizeof(float)));
     
@@ -220,20 +210,14 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
     for (int i = 0; i < local_rows[g]; i++) {
       int global_i = row_offsets[g] + i;
       CUDA_CHECK(cudaMemcpy(
-        u_old_d[g] + i * N,
-        u + global_i * N,
+        old_plg_d[g] + i * N,
+        playground + global_i * N,
         N * sizeof(float),
         cudaMemcpyHostToDevice
       ));
       CUDA_CHECK(cudaMemcpy(
-        u_new_d[g] + i * N,
-        u + global_i * N,
-        N * sizeof(float),
-        cudaMemcpyHostToDevice
-      ));
-      CUDA_CHECK(cudaMemcpy(
-        b_d[g] + i * N,
-        b + global_i * N,
+        new_plg_d[g] + i * N,
+        playground + global_i * N,
         N * sizeof(float),
         cudaMemcpyHostToDevice
       ));
@@ -247,13 +231,13 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
     if (use_p2p) {
       // Direct device-to-device (P2P) transfers - MUCH FASTER!
       for (int g = 0; g < num_gpus - 1; g++) {
-        float *my_bottom = u_old_d[g] + (local_rows[g] - 1) * N;
+        float *my_bottom = old_plg_d[g] + (local_rows[g] - 1) * N;
         float *next_top = halo_top_d[g + 1];
         CUDA_CHECK(cudaMemcpyPeer(next_top, g + 1, my_bottom, g, N * sizeof(float)));
       }
       
       for (int g = 1; g < num_gpus; g++) {
-        float *my_top = u_old_d[g];
+        float *my_top = old_plg_d[g];
         float *prev_bottom = halo_bottom_d[g - 1];
         CUDA_CHECK(cudaMemcpyPeer(prev_bottom, g - 1, my_top, g, N * sizeof(float)));
       }
@@ -265,7 +249,7 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
         int bottom_row_idx = (local_rows[g] - 1) * N;
         CUDA_CHECK(cudaMemcpy(
           halo_bottom_h + g * N,
-          u_old_d[g] + bottom_row_idx,
+          old_plg_d[g] + bottom_row_idx,
           N * sizeof(float),
           cudaMemcpyDeviceToHost
         ));
@@ -277,7 +261,7 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
         int top_row_idx = 0;
         CUDA_CHECK(cudaMemcpy(
           halo_top_h + g * N,
-          u_old_d[g] + top_row_idx,
+          old_plg_d[g] + top_row_idx,
           N * sizeof(float),
           cudaMemcpyDeviceToHost
         ));
@@ -305,7 +289,7 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
       }
     }
     
-    // Launch Jacobi kernel on each GPU
+    // Launch heat distribution kernel on each GPU
     for (int g = 0; g < num_gpus; g++) {
       CUDA_CHECK(cudaSetDevice(g));
       
@@ -314,8 +298,8 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
       bool has_top = (g > 0);
       bool has_bottom = (g < num_gpus - 1);
       
-      jacobi_2d_kernel<<<blocks, threads>>>(
-        u_old_d[g], u_new_d[g], b_d[g],
+      heat_dist_kernel<<<blocks, threads>>>(
+        old_plg_d[g], new_plg_d[g],
         has_top ? halo_top_d[g] : NULL,
         has_bottom ? halo_bottom_d[g] : NULL,
         N, local_rows[g], row_offsets[g],
@@ -330,11 +314,11 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
       CUDA_CHECK(cudaDeviceSynchronize());
     }
     
-    // Swap buffers
+    // Swap buffers (same as heatdist.cu)
     for (int g = 0; g < num_gpus; g++) {
-      float *tmp = u_old_d[g];
-      u_old_d[g] = u_new_d[g];
-      u_new_d[g] = tmp;
+      float *tmp = old_plg_d[g];
+      old_plg_d[g] = new_plg_d[g];
+      new_plg_d[g] = tmp;
     }
   }
   
@@ -344,8 +328,8 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
     for (int i = 0; i < local_rows[g]; i++) {
       int global_i = row_offsets[g] + i;
       CUDA_CHECK(cudaMemcpy(
-        u + global_i * N,
-        u_old_d[g] + i * N,
+        playground + global_i * N,
+        old_plg_d[g] + i * N,
         N * sizeof(float),
         cudaMemcpyDeviceToHost
       ));
@@ -360,23 +344,21 @@ void multi_gpu_jacobi_2d(float *u, const float *b, unsigned int N,
   
   const clock_t end = clock();
   
-  printf("Multi-GPU 2D Jacobi Solver\n");
+  printf("Multi-GPU Heat Distribution\n");
   printf("Time elapsed for %u iterations with %u×%u grid: %.3f seconds\n",
          iterations, N, N, (double)(end - start) / CLOCKS_PER_SEC);
   
   // Cleanup
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
-    CUDA_CHECK(cudaFree(u_old_d[g]));
-    CUDA_CHECK(cudaFree(u_new_d[g]));
-    CUDA_CHECK(cudaFree(b_d[g]));
+    CUDA_CHECK(cudaFree(old_plg_d[g]));
+    CUDA_CHECK(cudaFree(new_plg_d[g]));
     CUDA_CHECK(cudaFree(halo_top_d[g]));
     CUDA_CHECK(cudaFree(halo_bottom_d[g]));
   }
   
-  free(u_old_d);
-  free(u_new_d);
-  free(b_d);
+  free(old_plg_d);
+  free(new_plg_d);
   free(halo_top_d);
   free(halo_bottom_d);
   if (halo_top_h) free(halo_top_h);
@@ -435,70 +417,66 @@ int main(int argc, char *argv[]) {
     exit(1);
   }
   
-  printf("2D Jacobi Solver - Multi-GPU Implementation\n");
+  printf("Multi-GPU Heat Distribution Simulation\n");
   printf("Using %d GPU(s) for computation\n", num_gpus);
   printf("Grid size: %u×%u\n", N, N);
   printf("Iterations: %u\n", iterations);
   
-  // Allocate and initialize solution and RHS
-  float *u = (float *)calloc(N * N, sizeof(float));
-  float *b = (float *)malloc(N * N * sizeof(float));
+  // Allocate and initialize playground (same as heatdist.cu)
+  float *playground = (float *)calloc(N * N, sizeof(float));
   
-  if (!u || !b) {
-    fprintf(stderr, "Cannot allocate arrays\n");
+  if (!playground) {
+    fprintf(stderr, "Cannot allocate the %u x %u array\n", N, N);
     exit(1);
   }
   
-  // Initialize RHS (right-hand side)
-  for (unsigned int i = 0; i < N * N; i++) {
-    b[i] = 1.0f;  // Simple constant RHS
-  }
-  
-  // Initialize boundary conditions
+  // Initialize boundary conditions (same as heatdist.cu)
   for (unsigned int i = 0; i < N; i++) {
-    u[index(0, i, N)] = 0.0f;        // Top boundary
-    u[index(N - 1, i, N)] = 0.0f;    // Bottom boundary
-    u[index(i, 0, N)] = 0.0f;        // Left boundary
-    u[index(i, N - 1, N)] = 0.0f;    // Right boundary
+    playground[index(0, i, N)] = 120.0f;        // Top boundary
+    playground[index(N - 1, i, N)] = 130.0f;    // Bottom boundary
+  }
+  for (unsigned int i = 1; i < N - 1; i++) {
+    playground[index(i, 0, N)] = 70.0f;         // Left boundary
+    playground[index(i, N - 1, N)] = 70.0f;     // Right boundary
   }
   
-  float *u_cpu = NULL;
+  float *playground_cpu = NULL;
   if (mode == 1) {
-    u_cpu = (float *)malloc(N * N * sizeof(float));
-    if (!u_cpu) {
+    playground_cpu = (float *)calloc(N * N, sizeof(float));
+    if (!playground_cpu) {
       fprintf(stderr, "Cannot allocate CPU verification array\n");
       exit(1);
     }
-    memcpy(u_cpu, u, N * N * sizeof(float));
+    memcpy(playground_cpu, playground, N * N * sizeof(float));
   }
   
   switch (mode) {
     case 0:
       printf("Multi-GPU version:\n");
-      multi_gpu_jacobi_2d(u, b, N, iterations, num_gpus);
+      multi_gpu_heat_dist(playground, N, iterations, num_gpus);
       break;
       
     case 1: {
       printf("Multi-GPU version with CPU verification:\n");
       clock_t start = clock();
-      multi_gpu_jacobi_2d(u, b, N, iterations, num_gpus);
+      multi_gpu_heat_dist(playground, N, iterations, num_gpus);
       clock_t end = clock();
       double gpu_time = (double)(end - start) / CLOCKS_PER_SEC;
       printf("Multi-GPU time taken = %.3f seconds\n", gpu_time);
       
       start = clock();
-      seq_jacobi_2d(u_cpu, b, N, iterations);
+      seq_heat_dist(playground_cpu, N, iterations);
       end = clock();
       double cpu_time = (double)(end - start) / CLOCKS_PER_SEC;
       printf("CPU sequential time taken = %.3f seconds\n", cpu_time);
       
-      if (verify_results(u, u_cpu, N, 1e-4f)) {
+      if (verify_results(playground, playground_cpu, N, 1e-5f)) {
         printf("VERIFICATION PASSED: GPU and CPU results match!\n");
       } else {
         printf("VERIFICATION FAILED: GPU and CPU results differ!\n");
         exit(1);
       }
-      free(u_cpu);
+      free(playground_cpu);
       break;
     }
       
@@ -507,9 +485,7 @@ int main(int argc, char *argv[]) {
       exit(1);
   }
   
-  free(u);
-  free(b);
+  free(playground);
   
   return 0;
 }
-
