@@ -8,8 +8,8 @@ SINGLE_OUT="../src/heatdist_single_gpu"
 MULTI_SRC="../src/heatdist_multi_gpu.cu"
 MULTI_OUT="../src/heatdist_multi_gpu"
 
-GRID_SIZES=(1000 5000 10000 20000 30000)
-NUM_ITERS=(10 20 50 100 150)
+GRID_SIZES=(1000 5000 10000 20000)
+NUM_ITERS=(10 20 50 100 150 200)
 
 OUTPUT_CSV="results.csv"
 
