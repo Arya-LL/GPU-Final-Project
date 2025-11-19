@@ -2,18 +2,17 @@
 
 FLAGS=(-Xptxas -v -arch=compute_70 -code=sm_70) # For cims server(cuda3)
 
-SINGLE_SRC="../src/heatdist.cu"
-SINGLE_OUT="../src/heatdist"
+SINGLE_SRC="../src/heatdist_single_gpu.cu"
+SINGLE_OUT="../src/heatdist_single_gpu"
 
-MULTI_SRC="../src/multiheatdist.cu"
-MULTI_OUT="../src/multiheatdist"
+MULTI_SRC="../src/heatdist_multi_gpu.cu"
+MULTI_OUT="../src/heatdist_multi_gpu"
 
-GRID_SIZES=(1000 5000 10000 20000 30000)
+GRID_SIZES=(1000 5000 10000 15000 20000)
 NUM_ITERS=(10 20 50 100 150)
 
 OUTPUT_CSV="results.csv"
 
-# Check if source files exist
 if [ ! -f "$SINGLE_SRC" ]; then
     echo "Error: Single-GPU source file not found: $SINGLE_SRC"
     exit 1

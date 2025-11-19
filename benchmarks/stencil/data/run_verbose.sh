@@ -2,18 +2,17 @@
 
 FLAGS=(-Xptxas -v -arch=compute_70 -code=sm_70) # For cims server(cuda3)
 
-SINGLE_SRC="../src/heatdist.cu"
-SINGLE_OUT="../src/heatdist"
+SINGLE_SRC="../src/heatdist_single_gpu.cu"
+SINGLE_OUT="../src/heatdist_single_gpu"
 
-MULTI_SRC="../src/multiheatdist.cu"
-MULTI_OUT="../src/multiheatdist"
+MULTI_SRC="../src/heatdist_multi_gpu.cu"
+MULTI_OUT="../src/heatdist_multi_gpu"
 
-GRID_SIZES=(1000 5000 10000 20000 30000)
+GRID_SIZES=(1000 5000 10000 15000 20000)
 NUM_ITERS=(10 20 50 100 150)
 
 OUTPUT_CSV="results.csv"
 
-# Check if source files exist
 if [ ! -f "$SINGLE_SRC" ]; then
     echo "Error: Single-GPU source file not found: $SINGLE_SRC"
     exit 1
@@ -24,7 +23,6 @@ if [ ! -f "$MULTI_SRC" ]; then
     exit 1
 fi
 
-# Compile the programs
 echo "=========================================="
 echo "Compiling programs..."
 echo "=========================================="
@@ -34,10 +32,8 @@ nvcc "${FLAGS[@]}" -o $MULTI_OUT $MULTI_SRC -lm || exit 1
 echo "✓ Multi-GPU compilation successful"
 echo ""
 
-# Write CSV header
 echo "Type,GridSize,Iters,Run,Time" > $OUTPUT_CSV
 
-# Create timestamped log file
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 LOG_FILE="stencil_${TIMESTAMP}.log"
 
@@ -52,7 +48,6 @@ echo "Results will be saved to: $OUTPUT_CSV"
 echo "Log file: $LOG_FILE"
 echo ""
 
-# Arrays to store results for summary
 declare -a summary_grids
 declare -a summary_iters
 declare -a summary_single_avg
@@ -75,7 +70,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
             echo "--- Run $run ---"
 
             if [[ $run -eq 1 || $run -eq 2 ]]; then
-                # Run on GPU 0 in background
                 echo "  [Single GPU 0] Running..."
                 (
                     gpu0_time=$( { time ./$SINGLE_OUT "$grid_size" "$iters" 0 0 >> "$LOG_FILE" 2>&1; } 2>&1 )
@@ -93,7 +87,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
                 GPU0_PID=$!
             fi
             if [[ $run -eq 1 || $run -eq 2 ]]; then
-                # Run on GPU 1 in background
                 echo "  [Single GPU 1] Running..."
                 (
                     gpu1_time=$( { time ./$SINGLE_OUT "$grid_size" "$iters" 0 1 >> "$LOG_FILE" 2>&1; } 2>&1 )
@@ -111,7 +104,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
                 GPU1_PID=$!
             fi
 
-            # Wait for both to complete
             wait $GPU0_PID 2>/dev/null
             wait $GPU1_PID 2>/dev/null
             
@@ -152,9 +144,7 @@ for grid_size in "${GRID_SIZES[@]}"; do
             fi
             echo "" >> "$LOG_FILE"
             
-            # Calculate and display speedup for this run (if we have single GPU times)
             if [ ${#single_times[@]} -gt 0 ]; then
-                # Calculate average of single GPU times so far
                 single_sum_temp=0
                 for t in "${single_times[@]}"; do
                     single_sum_temp=$(echo "scale=4; $single_sum_temp + $t" | bc 2>/dev/null)
@@ -169,7 +159,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
             fi
         done
         
-        # Calculate averages for this configuration
         if [ ${#single_times[@]} -gt 0 ] && [ ${#multi_times[@]} -gt 0 ]; then
             single_sum=0
             single_count=0
@@ -200,7 +189,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
                 echo "  Efficiency:        ${efficiency}%"
                 echo ""
                 
-                # Store for final summary
                 summary_grids[$summary_idx]=$grid_size
                 summary_iters[$summary_idx]=$iters
                 summary_single_avg[$summary_idx]=$single_avg
@@ -214,7 +202,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
     done
 done
 
-# Print final summary table
 echo ""
 echo "=========================================="
 echo "FINAL SUMMARY"

@@ -26,7 +26,7 @@ This is a **5-point stencil** operation where each grid point is updated as the 
 
 ## Implementation
 
-### Single-GPU Version (`heatdist.cu`)
+### Single-GPU Version (`heatdist_single_gpu.cu`)
 
 - Processes the entire N×N grid on a single GPU
 - Uses shared memory tiling for efficient memory access
@@ -34,14 +34,14 @@ This is a **5-point stencil** operation where each grid point is updated as the 
 
 **Usage:**
 ```bash
-./heatdist <N> <iterations> <mode> [device_id]
+./heatdist_single_gpu <N> <iterations> <mode> [device_id]
 ```
 - `N`: Grid size (N×N matrix)
 - `iterations`: Number of Jacobi iterations
 - `mode`: 0 = GPU only, 1 = GPU + CPU verification
 - `device_id`: Optional GPU device ID (defaults to 0)
 
-### Multi-GPU Version (`multiheatdist.cu`)
+### Multi-GPU Version (`heatdist_multi_gpu.cu`)
 
 - **Domain Decomposition**: Partitions the N×N grid by rows across multiple GPUs
 - **Halo Exchange**: Each GPU exchanges boundary rows with neighboring GPUs
@@ -56,7 +56,7 @@ This is a **5-point stencil** operation where each grid point is updated as the 
 
 **Usage:**
 ```bash
-./multiheatdist <N> <iterations> <mode> [num_gpus]
+./heatdist_multi_gpu <N> <iterations> <mode> [num_gpus]
 ```
 - `N`: Grid size (N×N matrix)
 - `iterations`: Number of Jacobi iterations
@@ -68,16 +68,19 @@ This is a **5-point stencil** operation where each grid point is updated as the 
 ```
 stencil/
 ├── src/
-│   ├── common.h              # Common definitions (THREADS_PER_BLOCK)
-│   ├── heatdist.cu           # Single-GPU implementation
-│   ├── multiheatdist.cu      # Multi-GPU implementation
-│   ├── run.sh                # Quick compile and run script
-│   └── run_comparison.sh     # Comprehensive comparison script
+│   ├── common.h                      # Common definitions (THREADS_PER_BLOCK)
+│   ├── heatdist_single_gpu.cu        # Single-GPU implementation
+│   ├── heatdist_multi_gpu.cu         # Multi-GPU implementation
+│   ├── heatdist_multi_gpu_bkup.cu    # Backup of multi-GPU version
+│   ├── heatdist_multi_gpu_optimized.cu # Optimized multi-GPU version
+│   ├── run.sh                        # Quick compile and run script
+│   └── run_comparison.sh             # Comprehensive comparison script
 ├── data/
-│   ├── run_exp.sh            # Automated experiment runner
-│   ├── analysis.py           # Performance analysis and visualization
-│   └── results.csv           # Experiment results (generated)
-└── README.md                 # This file
+│   ├── run_exp.sh                    # Automated experiment runner
+│   ├── run_verbose.sh                # Verbose experiment runner with summaries
+│   ├── analysis.py                   # Performance analysis and visualization
+│   └── results.csv                   # Experiment results (generated)
+└── README.md                         # This file
 ```
 
 ## Compilation
@@ -86,8 +89,8 @@ stencil/
 
 For NVIDIA TITAN V (Volta architecture):
 ```bash
-nvcc -Xptxas -v -arch=compute_70 -code=sm_70 heatdist.cu -o heatdist -lm
-nvcc -Xptxas -v -arch=compute_70 -code=sm_70 multiheatdist.cu -o multiheatdist -lm
+nvcc -Xptxas -v -arch=compute_70 -code=sm_70 heatdist_single_gpu.cu -o heatdist_single_gpu -lm
+nvcc -Xptxas -v -arch=compute_70 -code=sm_70 heatdist_multi_gpu.cu -o heatdist_multi_gpu -lm
 ```
 
 ### Using run.sh
@@ -120,8 +123,8 @@ chmod +x run_exp.sh
 ```
 
 **What it does:**
-- Tests grid sizes: 1000, 5000, 10000, 20000, 30000
-- Tests iterations: 10, 20, 50, 100
+- Tests grid sizes: 1000, 5000, 10000, 15000, 20000
+- Tests iterations: 10, 20, 50, 100, 150
 - Runs single-GPU tests on GPU 0 and GPU 1 in parallel
 - Runs multi-GPU tests with 2 GPUs
 - Saves results to `results.csv`
@@ -199,16 +202,17 @@ Multi-GPU Heat Distribution Simulation
 Using 2 GPU(s) for computation
 Grid size: 5000×5000
 Iterations: 100
+Multi-GPU version:
 Using P2P (device-to-device) access between GPUs
 Multi-GPU Heat Distribution
-Time elapsed for 100 iterations with 5000×5000 grid: 0.234 seconds
+Time elapsed for 100 iterations with 5000×5000 grid on 2 GPUs: 0.234 seconds
 ```
 
 ## Verification
 
 Run with mode `1` to verify correctness:
 ```bash
-./multiheatdist 1000 100 1 2
+./heatdist_multi_gpu 1000 100 1 2
 ```
 
 This will:
@@ -228,8 +232,8 @@ This will:
 
 - The benchmark uses **mode 0** (GPU only) for performance testing
 - **Mode 1** includes CPU verification but is slower
-- Grid sizes up to 30000×30000 are tested (scaled for 12GB GPUs)
-- The implementation is inspired by the conjugate gradient benchmark's multi-GPU structure
+- Grid sizes up to 20000×20000 are tested (scaled for 12GB GPUs)
+- The implementation follows the same naming scheme as nbody benchmark (`*_single_gpu.cu` and `*_multi_gpu.cu`)
 
 ## References
 

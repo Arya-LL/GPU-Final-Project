@@ -9,6 +9,16 @@
 #define BLOCK_SIZE 16
 #define TILE_SIZE (BLOCK_SIZE + 2)
 
+static void cudaCheck(const cudaError_t err, const char *file, const int line) {
+  if (err != cudaSuccess) {
+    fprintf(stderr, "CUDA error in %s:%d: %s\n", file, line,
+            cudaGetErrorString(err));
+    exit(EXIT_FAILURE);
+  }
+}
+
+#define CUDA_CHECK(call) cudaCheck(call, __FILE__, __LINE__)
+
 void  seq_heat_dist(float *, unsigned int, unsigned int);
 void  gpu_heat_dist(float *, unsigned int, unsigned int);
 int verify_results(float *gpu_result, float *cpu_result, unsigned int N, float tolerance);
@@ -41,7 +51,7 @@ int main(int argc, char * argv[])
   if (argc == 5) {
     device_id = atoi(argv[4]);
   }
-  cudaSetDevice(device_id);
+  CUDA_CHECK(cudaSetDevice(device_id));
   
   playground = (float *)calloc(N*N, sizeof(float));
   if( !playground )
@@ -71,7 +81,7 @@ int main(int argc, char * argv[])
 
   switch(type_of_device)
   {
-	case 0: printf("GPU version:\n");
+	case 0: printf("Single-GPU Heat Distribution\n");
 			start = clock();
 			gpu_heat_dist(playground, N, iterations); 
 			cudaDeviceSynchronize();
@@ -107,7 +117,8 @@ int main(int argc, char * argv[])
   
   if (type_of_device == 0) {
     time_taken = ((double)(end - start))/ CLOCKS_PER_SEC;
-    printf("Time taken = %lf\n", time_taken);
+    printf("Time elapsed for %u iterations with %u×%u grid: %.3f seconds\n",
+           iterations, N, N, time_taken);
   }
   
   free(playground);
@@ -198,10 +209,10 @@ void  gpu_heat_dist(float * playground, unsigned int N, unsigned int iterations)
 {
   size_t bt = N * N * sizeof(float);
   float *old_plg, *new_plg;
-  cudaMalloc((void **)&old_plg, bt);
-  cudaMalloc((void **)&new_plg, bt);
-  cudaMemcpy(old_plg, playground, bt, cudaMemcpyHostToDevice);
-  cudaMemcpy(new_plg, old_plg, bt, cudaMemcpyDeviceToDevice);
+  CUDA_CHECK(cudaMalloc((void **)&old_plg, bt));
+  CUDA_CHECK(cudaMalloc((void **)&new_plg, bt));
+  CUDA_CHECK(cudaMemcpy(old_plg, playground, bt, cudaMemcpyHostToDevice));
+  CUDA_CHECK(cudaMemcpy(new_plg, old_plg, bt, cudaMemcpyDeviceToDevice));
 
   dim3 block(BLOCK_SIZE, BLOCK_SIZE);
   dim3 grid((N + block.x - 1) / block.x, (N + block.y - 1) / block.y);
@@ -209,13 +220,14 @@ void  gpu_heat_dist(float * playground, unsigned int N, unsigned int iterations)
 
   for (int itr = 0; itr < iterations; itr+=1) {
       heat_dis_util<<<grid, block, sharedMemSize>>>(old_plg, new_plg, (int)N);
-      cudaDeviceSynchronize();
+      CUDA_CHECK(cudaGetLastError());
+      CUDA_CHECK(cudaDeviceSynchronize());
       float* tmp = old_plg;
       old_plg = new_plg;
       new_plg = tmp;
   }
 
-  cudaMemcpy(playground, old_plg, bt, cudaMemcpyDeviceToHost);
-  cudaFree(old_plg);
-  cudaFree(new_plg);
+  CUDA_CHECK(cudaMemcpy(playground, old_plg, bt, cudaMemcpyDeviceToHost));
+  CUDA_CHECK(cudaFree(old_plg));
+  CUDA_CHECK(cudaFree(new_plg));
 }
