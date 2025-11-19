@@ -1,5 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+import numpy as np
 
 
 def analyze_nbody_results(file_path):
@@ -13,11 +14,28 @@ def analyze_nbody_results(file_path):
         .drop(columns=["Run"])
     )
 
-    # Calculate GFLOPS
-    avg_times["GFLOPS"] = (1e-9 * avg_times.Bodies**2 * avg_times.Iters * 20) / avg_times.Time
+    ### Handling Bandwidth ###
 
-    print(avg_times)
-    print()
+    # The actual *.cu files can accept different numbers of gpus/simulated gpus,
+    # but the results.csv we are analyzing here only uses num_gpus = 2
+
+    # Calculate Bandwidth
+    # - Tiled loading so avg N/16 transfers per N
+    # - 80 transfers per update per body
+    # - 32 transfers for stores in force calc per N
+    avg_times["GBps"] = (
+        1e-9 * avg_times.Iters * (avg_times.Bodies**2 / 16 + avg_times.Bodies * 112)
+    ) / avg_times.Time
+    # Adding d2d bandwidth for multi GPU
+    # 16 bytes per float4 per iteration
+    mask_multi = avg_times["Type"] == "Multi"
+    avg_times.loc[mask_multi, "GBps"] += (
+        avg_times.loc[mask_multi, "Iters"]
+        * avg_times.loc[mask_multi, "Bodies"]
+        * 16
+        * 1e-9
+        / avg_times.loc[mask_multi, "Time"]
+    )
 
     # Calculate speedups
     single_times = avg_times[avg_times.Type == "Single"].sort_values(
@@ -33,24 +51,33 @@ def analyze_nbody_results(file_path):
     )
     merged["Speedup"] = merged["Time_single"] / merged["Time_multi"]
 
-    print(merged[["Bodies", "Iters", "Speedup"]])
+    speed = merged.pivot(index="Bodies", columns="Iters", values="Speedup").sort_index()
 
-    for iters in merged.Iters.unique():
+    N_vals = speed.index.values
+    x = np.arange(len(N_vals), dtype=float)
+    iters_list = speed.columns.values
+    width = 0.8 / len(iters_list)
+
+    plt.figure()
+    for i, iters in enumerate(iters_list):
         subset = merged[merged.Iters == iters]
 
-        plt.figure()
+        offsets = (i - (len(iters_list) - 1) / 2.0) * width
         plt.bar(
-            [f"{bodies:,d}" for bodies in subset.Bodies],
-            subset.Speedup,
-            color="tab:blue",
+            x + offsets,
+            speed[iters].values,
+            width,
+            label=f"{iters} iters",
         )
 
-        plt.xlabel("Number of Bodies")
-        plt.ylabel("Speedup (Single / Multi)")
-        plt.title(f"Speedup for {iters} Iterations")
-        plt.tight_layout()
-        plt.savefig(f"nbody_speedup_{iters}_iters.pdf", format='pdf')
-        plt.show()
+    plt.xticks(x, [f"{int(n):,d}" for n in N_vals])
+    plt.xlabel("Number of Bodies")
+    plt.ylabel("Speedup (Single / Multi)")
+    plt.title("Speedup vs Problem Size and Iterations")
+    plt.legend(loc="lower left")
+    plt.tight_layout()
+    plt.savefig("nbody_speedup.png", dpi=300)
+    plt.show()
 
     for iters in merged.Iters.unique():
         subset = merged[merged.Iters == iters]
@@ -61,29 +88,28 @@ def analyze_nbody_results(file_path):
 
         plt.figure()
         plt.bar(
-            [p - width/2 for p in x_pos],
-            subset.GFLOPS_single,
+            [p - width / 2 for p in x_pos],
+            subset.GBps_single,
             width,
-            label="Single GPU",
+            label="Single GPU - Global",
             color="tab:green",
         )
         plt.bar(
-            [p + width/2 for p in x_pos],
-            subset.GFLOPS_multi,
+            [p + width / 2 for p in x_pos],
+            subset.GBps_multi,
             width,
-            label="Multi GPU",
+            label="Multi GPU - Global + D2D",
             color="tab:orange",
         )
 
         plt.xlabel("Number of Bodies")
-        plt.ylabel("GFLOP/s")
-        plt.title(f"Performance Comparison for {iters} Iterations")
+        plt.ylabel("Bandwidth (GB/s)")
+        plt.title(f"Bandwidth Comparison for {iters} Iterations")
         plt.xticks(x_pos, x_labels)
-        plt.legend()
+        plt.legend(loc="upper left")
         plt.tight_layout()
-        plt.savefig(f"gflops_comparison_{iters}_iters.pdf", format='pdf')
+        plt.savefig(f"nbody_bandwidth_comparison_{iters}_iters.pdf", format="pdf")
         plt.show()
-
 
 
 def main():
@@ -91,5 +117,6 @@ def main():
     file_path = "results.csv"
     analyze_nbody_results(file_path)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

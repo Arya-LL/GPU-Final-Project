@@ -1,19 +1,19 @@
-The single and multi gpu version of the nbody benchmark are in src.
+The single and multi gpu version of the cg benchmark are in src.
 They were run/tested on cuda3 with cuda-12.6
 
 They can be compiled with the following:
     nvcc -Xptxas -v -arch=compute_70 -code=sm_70 <file_name.cu> -o <filename>
-To run nbody_single_gpu:
-    ./nbody_single <number_of_bodies> <number_of_iterations> <device_id>
+To run cg_single_gpu:
+    ./cg_single <number_of_bodies> <number_of_iterations> <device_id>
     <device_id> is optional and defaults to 0.
 
-To run nbody_multi_gpu:
-    ./nbody_multi <number_of_bodies> <number_of_iterations> <number_of_devices>
+To run cg_multi_gpu:
+    ./cg_multi <number_of_bodies> <number_of_iterations> <number_of_devices>
     <number_of_devices> is optional and defaults to all available gpus.
 
 For example:
-    ./nbody_single_gpu 500 10
-    ./nbody_multi_gpu 500 10 2
+    ./cg_single_gpu 500 10
+    ./cg_multi_gpu 500 10 2
 
 run.sh can also be used to compile and run the benchmarks(Will need to chmod 777 run.sh first).
 To run it:
