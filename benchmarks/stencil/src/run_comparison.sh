@@ -8,7 +8,7 @@ SINGLE_OUT="heatdist_single_gpu"
 MULTI_SRC="heatdist_multi_gpu.cu"
 MULTI_OUT="heatdist_multi_gpu"
 
-GRID_SIZES=(1000 5000 10000 20000)
+GRID_SIZES=(1000 5000 10000 15000 20000)
 ITERATIONS=100
 NUM_GPUS=2
 
