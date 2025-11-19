@@ -22,16 +22,16 @@ __global__ void spMV(const float *__restrict__ p, float *__restrict__ Ap,
 __global__ void update_xr(float *__restrict__ x, float *__restrict__ r,
                           const float *__restrict__ p,
                           const float *__restrict__ Ap,
-                          float *__restrict__ partial_rTr, float alpha, int N);
+                          float *__restrict__ partial_rTr, float alpha, int N3);
 
-__global__ void update_p(float *p, const float *r, float beta, int N);
+__global__ void update_p(float *p, const float *r, float beta, int N3);
 
 __global__ void dot_partial_device(const float *__restrict__ u,
                                    const float *__restrict__ v,
-                                   float *__restrict__ partial, int N);
+                                   float *__restrict__ partial, int N3);
 
 static float dot_partial(const float *u, const float *v, float *partial_h,
-                         float *partial_d, int N, int blocks, int threads);
+                         float *partial_d, int N3, int blocks, int threads);
 
 int main(int argc, char *argv[]) {
   if (argc < 3 || argc > 4) {
@@ -47,7 +47,7 @@ int main(int argc, char *argv[]) {
     printf("1D size must be positive.\n");
     return 1;
   }
-  long long N3_l = N * N * N;
+  long long N3_l = 1ll * N * N * N;
   if (N3_l > INT_MAX) {
     printf("Grid too large: N^3 exceeds INT_MAX.\n");
     return 1;
@@ -73,39 +73,34 @@ int main(int argc, char *argv[]) {
   const size_t size_bytes = N3 * sizeof(float);
 
   auto x_h = (float *)malloc(size_bytes);
-  auto b_h = (float *)malloc(size_bytes);
   auto r_h = (float *)malloc(size_bytes);
   auto p_h = (float *)malloc(size_bytes);
 
-  if (!x_h || !b_h || !r_h || !p_h) {
+  if (!x_h || !r_h || !p_h) {
     printf("Host alloc fail\n");
     exit(1);
   }
 
   for (int i = 0; i < N3; i++) {
     x_h[i] = 0;
-    b_h[i] = 1;
     r_h[i] = 1;
     p_h[i] = 1;
   }
 
-  float *x_d, *b_d, *r_d, *p_d, *Ap_d;
+  float *x_d, *r_d, *p_d, *Ap_d;
 
   CUDA_CHECK(cudaMalloc((void **)&x_d, size_bytes));
-  CUDA_CHECK(cudaMalloc((void **)&b_d, size_bytes));
   CUDA_CHECK(cudaMalloc((void **)&r_d, size_bytes));
   CUDA_CHECK(cudaMalloc((void **)&p_d, size_bytes));
   CUDA_CHECK(cudaMalloc((void **)&Ap_d, size_bytes));
 
   CUDA_CHECK(cudaMemcpy(x_d, x_h, size_bytes, cudaMemcpyHostToDevice));
-  CUDA_CHECK(cudaMemcpy(b_d, b_h, size_bytes, cudaMemcpyHostToDevice));
   CUDA_CHECK(cudaMemcpy(r_d, r_h, size_bytes, cudaMemcpyHostToDevice));
   CUDA_CHECK(cudaMemcpy(p_d, p_h, size_bytes, cudaMemcpyHostToDevice));
 
   int threads = THREADS_PER_BLOCK;
   int blocks = (N3 + threads - 1) / threads;
 
-  dim3 grid(blocks, 1, 1), block(threads, 1, 1);
   size_t sharedMem = THREADS_PER_BLOCK * sizeof(float);
 
   // initializing partial sum
@@ -165,13 +160,11 @@ int main(int argc, char *argv[]) {
          num_iterations, N, (double)(end - start) / CLOCKS_PER_SEC);
 
   free(x_h);
-  free(b_h);
   free(r_h);
   free(p_h);
   free(partial_h);
 
   CUDA_CHECK(cudaFree(x_d));
-  CUDA_CHECK(cudaFree(b_d));
   CUDA_CHECK(cudaFree(r_d));
   CUDA_CHECK(cudaFree(p_d));
   CUDA_CHECK(cudaFree(Ap_d));
@@ -233,7 +226,8 @@ __global__ void spMV(const float *__restrict__ p, float *__restrict__ Ap,
 __global__ void update_xr(float *__restrict__ x, float *__restrict__ r,
                           const float *__restrict__ p,
                           const float *__restrict__ Ap,
-                          float *__restrict__ partial_rTr, float alpha, int N) {
+                          float *__restrict__ partial_rTr, float alpha,
+                          int N3) {
   extern __shared__ float cache[];
 
   int tid = blockIdx.x * blockDim.x + threadIdx.x;
@@ -241,7 +235,7 @@ __global__ void update_xr(float *__restrict__ x, float *__restrict__ r,
 
   float local_sum = 0;
 
-  for (int i = tid; i < N; i += blockDim.x * gridDim.x) {
+  for (int i = tid; i < N3; i += blockDim.x * gridDim.x) {
     float xi = x[i];
     float ri = r[i];
     float pi = p[i];
@@ -271,16 +265,16 @@ __global__ void update_xr(float *__restrict__ x, float *__restrict__ r,
   }
 }
 
-__global__ void update_p(float *p, const float *r, float beta, int N) {
+__global__ void update_p(float *p, const float *r, float beta, int N3) {
   int tid = blockIdx.x * blockDim.x + threadIdx.x;
-  if (tid < N) {
+  if (tid < N3) {
     p[tid] = r[tid] + beta * p[tid];
   }
 }
 
 __global__ void dot_partial_device(const float *__restrict__ u,
                                    const float *__restrict__ v,
-                                   float *__restrict__ partial, int N) {
+                                   float *__restrict__ partial, int N3) {
   extern __shared__ float cache[];
 
   int tid = blockIdx.x * blockDim.x + threadIdx.x;
@@ -288,7 +282,7 @@ __global__ void dot_partial_device(const float *__restrict__ u,
 
   float sum = 0.0f;
 
-  for (int i = tid; i < N; i += blockDim.x * gridDim.x) {
+  for (int i = tid; i < N3; i += blockDim.x * gridDim.x) {
     sum += u[i] * v[i];
   }
 
@@ -308,9 +302,9 @@ __global__ void dot_partial_device(const float *__restrict__ u,
 }
 
 static float dot_partial(const float *u, const float *v, float *partial_h,
-                         float *partial_d, int N, int blocks, int threads) {
+                         float *partial_d, int N3, int blocks, int threads) {
   size_t shmem = threads * sizeof(float);
-  dot_partial_device<<<blocks, threads, shmem>>>(u, v, partial_d, N);
+  dot_partial_device<<<blocks, threads, shmem>>>(u, v, partial_d, N3);
   CUDA_CHECK(cudaGetLastError());
 
   CUDA_CHECK(cudaMemcpy(partial_h, partial_d, blocks * sizeof(float),
@@ -322,4 +316,3 @@ static float dot_partial(const float *u, const float *v, float *partial_h,
   }
   return sum;
 }
-

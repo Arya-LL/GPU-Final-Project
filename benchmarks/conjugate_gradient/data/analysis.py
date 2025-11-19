@@ -13,9 +13,9 @@ def analyze_cg_results(file_path):
         .drop(columns=["Run"])
     )
 
-    # Calculate GFLOPS
-    avg_times["GFLOPS"] = (
-        1e-9 * avg_times.Lengths**2 * avg_times.Iters * 20
+    # Calculate bandwidth - 68 bytes per point from 17 float transfers
+    avg_times["GBps"] = (
+        1e-9 * avg_times.Lengths**3 * avg_times.Iters * 68
     ) / avg_times.Time
 
     print(avg_times)
@@ -47,12 +47,12 @@ def analyze_cg_results(file_path):
             color="tab:blue",
         )
 
-        plt.xlabel("Number of Lengths")
+        plt.xlabel("Grid Length (N)")
         plt.ylabel("Speedup (Single / Multi)")
         plt.title(f"Speedup for {iters} Iterations")
         plt.tight_layout()
-        plt.savefig(f"nbody_speedup_{iters}_iters.pdf", format="pdf")
-        plt.show()
+        plt.savefig(f"cg_speedup_{iters}_iters.pdf", format="pdf")
+        # plt.show()
 
     for iters in merged.Iters.unique():
         subset = merged[merged.Iters == iters]
@@ -64,27 +64,27 @@ def analyze_cg_results(file_path):
         plt.figure()
         plt.bar(
             [p - width / 2 for p in x_pos],
-            subset.GFLOPS_single,
+            subset.GBps_single,
             width,
             label="Single GPU",
             color="tab:green",
         )
         plt.bar(
             [p + width / 2 for p in x_pos],
-            subset.GFLOPS_multi,
+            subset.GBps_multi / 2,
             width,
             label="Multi GPU",
             color="tab:orange",
         )
 
-        plt.xlabel("Number of Lengths")
-        plt.ylabel("GFLOP/s")
-        plt.title(f"Performance Comparison for {iters} Iterations")
+        plt.xlabel("Grid Length (N)")
+        plt.ylabel("Bandwidth (GB/s)")
+        plt.title(f"Bandwidth Comparison for {iters} Iterations")
         plt.xticks(x_pos, x_labels)
         plt.legend()
         plt.tight_layout()
-        plt.savefig(f"gflops_comparison_{iters}_iters.pdf", format="pdf")
-        plt.show()
+        plt.savefig(f"cg_bandwidth_comparison_{iters}_iters.pdf", format="pdf")
+        # plt.show()
 
 
 def main():
@@ -95,4 +95,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
