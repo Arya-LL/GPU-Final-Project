@@ -19,7 +19,6 @@ static void cudaCheck(const cudaError_t err, const char *file, const int line) {
 
 #define index(i, j, N) ((i) * (N) + (j))
 
-// Sequential CPU heat distribution for verification
 void seq_heat_dist(float *playground, unsigned int N, unsigned int iterations) {
   int i, j, k;
   int upper = N - 1;
@@ -48,7 +47,6 @@ void seq_heat_dist(float *playground, unsigned int N, unsigned int iterations) {
   free(temp);
 }
 
-// Verification function
 int verify_results(float *gpu_result, float *cpu_result, unsigned int N, float tolerance) {
   for (unsigned int i = 0; i < N; i++) {
     for (unsigned int j = 0; j < N; j++) {
@@ -63,14 +61,12 @@ int verify_results(float *gpu_result, float *cpu_result, unsigned int N, float t
   return 1;
 }
 
-// 2D Heat distribution kernel with halo handling
 __global__ void heat_dist_kernel(const float *__restrict__ old_plg,
                                  float *__restrict__ new_plg,
                                  const float *__restrict__ halo_top,
                                  const float *__restrict__ halo_bottom,
                                  int N, int local_rows, int row_offset,
                                  bool has_top_halo, bool has_bottom_halo) {
-  // Each thread processes one element
   const int tid = blockIdx.x * blockDim.x + threadIdx.x;
   const int total_elements = local_rows * N;
   
@@ -79,43 +75,36 @@ __global__ void heat_dist_kernel(const float *__restrict__ old_plg,
     int local_j = idx % N;
     int global_i = row_offset + local_i;
     
-    // Skip global boundaries and column boundaries (same as heatdist.cu)
     if (global_i > 0 && global_i < N - 1 && local_j > 0 && local_j < N - 1) {
-      // Get neighbors, using halos if needed
       float up, down, left, right;
       
-      // Up neighbor
       if (local_i > 0) {
         up = old_plg[(local_i - 1) * N + local_j];
       } else if (has_top_halo && halo_top != NULL) {
         up = halo_top[local_j];
       } else {
-        up = 0.0f;  // Boundary
+        up = 0.0f;
       }
       
-      // Down neighbor
       if (local_i < local_rows - 1) {
         down = old_plg[(local_i + 1) * N + local_j];
       } else if (has_bottom_halo && halo_bottom != NULL) {
         down = halo_bottom[local_j];
       } else {
-        down = 0.0f;  // Boundary
+        down = 0.0f;
       }
       
-      // Left and right neighbors (always in local memory)
       left = old_plg[local_i * N + (local_j - 1)];
       right = old_plg[local_i * N + (local_j + 1)];
       
-      // Heat distribution stencil: average of 4 neighbors (same as heatdist.cu)
-      new_plg[idx] = (up + down + left + right) / 4.0f;
+      new_plg[idx] = (up + down + left + right) * 0.25f;
     } else if (idx < total_elements) {
-      // Copy boundary values unchanged
       new_plg[idx] = old_plg[idx];
     }
   }
 }
 
-// Setup P2P access between GPUs
+// Setup P2P access if available
 void setup_p2p_access(int num_gpus, bool *use_p2p) {
   *use_p2p = false;
   if (num_gpus <= 1) {
@@ -158,7 +147,7 @@ void setup_p2p_access(int num_gpus, bool *use_p2p) {
 // Multi-GPU 2D Heat Distribution
 void multi_gpu_heat_dist(float *playground, unsigned int N,
                          unsigned int iterations, int num_gpus) {
-  // Calculate row partitioning
+  // Row partitioning
   int base_rows = N / num_gpus;
   int extra = N % num_gpus;
   
@@ -171,16 +160,16 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
     row_offsets[g + 1] = row_offsets[g] + local_rows[g];
   }
   
-  // Start timing (includes all setup overhead, matching heatdist.cu)
+  // Start timing (includes all setup overhead)
   const clock_t start = clock();
   
-  // Per-GPU device arrays
+  // Device arrays
   float **old_plg_d = (float **)malloc(num_gpus * sizeof(float *));
   float **new_plg_d = (float **)malloc(num_gpus * sizeof(float *));
   float **halo_top_d = (float **)malloc(num_gpus * sizeof(float *));
   float **halo_bottom_d = (float **)malloc(num_gpus * sizeof(float *));
   
-  // Host halo buffers for communication (only used if P2P is not available)
+  // Host halo buffers for communication (if P2P not available)
   float *halo_top_h = NULL;
   float *halo_bottom_h = NULL;
   
@@ -191,19 +180,16 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
   setup_p2p_access(num_gpus, &use_p2p);
   
   if (!use_p2p) {
-    // Allocate host buffers only if P2P is not available
     halo_top_h = (float *)malloc(num_gpus * N * sizeof(float));
     halo_bottom_h = (float *)malloc(num_gpus * N * sizeof(float));
   }
   
-  // Allocate and initialize per-GPU data
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
     
     int local_N = local_rows[g] * N;
     size_t local_bytes = local_N * sizeof(float);
     
-    // Allocate device memory
     CUDA_CHECK(cudaMalloc((void **)&old_plg_d[g], local_bytes));
     CUDA_CHECK(cudaMalloc((void **)&new_plg_d[g], local_bytes));
     CUDA_CHECK(cudaMalloc((void **)&halo_top_d[g], N * sizeof(float)));
@@ -216,22 +202,12 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
       local_bytes,
       cudaMemcpyHostToDevice
     ));
-
-    /*
-    CUDA_CHECK(cudaMemcpy(
-      new_plg_d[g],
-      playground + row_offsets[g] * N,
-      local_bytes,
-      cudaMemcpyHostToDevice
-    ));
-    */
   }
   
   for (unsigned int iter = 0; iter < iterations; iter++) {
     // Halo exchange between GPUs
     if (use_p2p) {
-      // Direct device-to-device (P2P) transfers - MUCH FASTER!
-      // cudaMemcpyPeer doesn't require cudaSetDevice, so no device switches needed
+      // Device to device transfer if available. This is better than intermediate host transfers.
       for (int g = 0; g < num_gpus - 1; g++) {
         float *my_bottom = old_plg_d[g] + (local_rows[g] - 1) * N;
         float *next_top = halo_top_d[g + 1];
@@ -244,57 +220,53 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
         CUDA_CHECK(cudaMemcpyPeer(prev_bottom, g - 1, my_top, g, N * sizeof(float)));
       }
     } else {
-      // Host-mediated transfers (device-to-host-to-device) - SLOWER but works without P2P
-      // Phase 1: Copy all needed rows from devices to host (minimize device switches)
-      for (int g = 0; g < num_gpus; g++) {
+      // Send bottom row to next GPU top halo
+      for (int g = 0; g < num_gpus - 1; g++) {
         CUDA_CHECK(cudaSetDevice(g));
-        // Copy bottom row if not the last GPU
-        if (g < num_gpus - 1) {
-          int bottom_row_idx = (local_rows[g] - 1) * N;
-          CUDA_CHECK(cudaMemcpy(
-            halo_bottom_h + g * N,
-            old_plg_d[g] + bottom_row_idx,
-            N * sizeof(float),
-            cudaMemcpyDeviceToHost
-          ));
-        }
-        // Copy top row if not the first GPU
-        if (g > 0) {
-          int top_row_idx = 0;
-          CUDA_CHECK(cudaMemcpy(
-            halo_top_h + g * N,
-            old_plg_d[g] + top_row_idx,
-            N * sizeof(float),
-            cudaMemcpyDeviceToHost
-          ));
-        }
+        int bottom_row_idx = (local_rows[g] - 1) * N;
+        CUDA_CHECK(cudaMemcpy(
+          halo_bottom_h + g * N,
+          old_plg_d[g] + bottom_row_idx,
+          N * sizeof(float),
+          cudaMemcpyDeviceToHost
+        ));
       }
       
-      // Phase 2: Copy halos from host to devices (minimize device switches)
-      for (int g = 0; g < num_gpus; g++) {
+      // Send top row to previous GPU bottom halo array
+      for (int g = 1; g < num_gpus; g++) {
         CUDA_CHECK(cudaSetDevice(g));
-        // Receive top halo from previous GPU
-        if (g > 0) {
-          CUDA_CHECK(cudaMemcpy(
-            halo_top_d[g],
-            halo_bottom_h + (g - 1) * N,
-            N * sizeof(float),
-            cudaMemcpyHostToDevice
-          ));
-        }
-        // Receive bottom halo from next GPU
-        if (g < num_gpus - 1) {
-          CUDA_CHECK(cudaMemcpy(
-            halo_bottom_d[g],
-            halo_top_h + (g + 1) * N,
-            N * sizeof(float),
-            cudaMemcpyHostToDevice
-          ));
-        }
+        int top_row_idx = 0;
+        CUDA_CHECK(cudaMemcpy(
+          halo_top_h + g * N,
+          old_plg_d[g] + top_row_idx,
+          N * sizeof(float),
+          cudaMemcpyDeviceToHost
+        ));
+      }
+      
+      // Copy halo arrays to devices
+      for (int g = 0; g < num_gpus - 1; g++) {
+        CUDA_CHECK(cudaSetDevice(g + 1));
+        CUDA_CHECK(cudaMemcpy(
+          halo_top_d[g + 1],
+          halo_bottom_h + g * N,
+          N * sizeof(float),
+          cudaMemcpyHostToDevice
+        ));
+      }
+      
+      for (int g = 1; g < num_gpus; g++) {
+        CUDA_CHECK(cudaSetDevice(g - 1));
+        CUDA_CHECK(cudaMemcpy(
+          halo_bottom_d[g - 1],
+          halo_top_h + g * N,
+          N * sizeof(float),
+          cudaMemcpyHostToDevice
+        ));
       }
     }
     
-    // Launch kernels and synchronize - group operations per GPU to minimize device switches
+    // Launch kernel on each GPU
     for (int g = 0; g < num_gpus; g++) {
       CUDA_CHECK(cudaSetDevice(g));
       
@@ -303,7 +275,6 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
       bool has_top = (g > 0);
       bool has_bottom = (g < num_gpus - 1);
       
-      // Launch kernel
       heat_dist_kernel<<<blocks, threads>>>(
         old_plg_d[g], new_plg_d[g],
         has_top ? halo_top_d[g] : NULL,
@@ -312,12 +283,14 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
         has_top, has_bottom
       );
       CUDA_CHECK(cudaGetLastError());
-      
-      // Synchronize this GPU (grouped with kernel launch to avoid extra device switch)
+    }
+    
+    // Sync call to ensure all GPUs have finished
+    for (int g = 0; g < num_gpus; g++) {
+      CUDA_CHECK(cudaSetDevice(g));
       CUDA_CHECK(cudaDeviceSynchronize());
     }
     
-    // Swap buffers (same as heatdist.cu) - no device context needed
     for (int g = 0; g < num_gpus; g++) {
       float *tmp = old_plg_d[g];
       old_plg_d[g] = new_plg_d[g];
@@ -325,7 +298,6 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
     }
   }
   
-  // Copy results back to host (bulk copy for efficiency)
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
     int local_N = local_rows[g] * N;
@@ -350,7 +322,6 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
   printf("Time elapsed for %u iterations with %u×%u grid: %.3f seconds\n",
          iterations, N, N, (double)(end - start) / CLOCKS_PER_SEC);
   
-  // Cleanup
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
     CUDA_CHECK(cudaFree(old_plg_d[g]));
@@ -433,12 +404,12 @@ int main(int argc, char *argv[]) {
   }
   
   for (unsigned int i = 0; i < N; i++) {
-    playground[index(0, i, N)] = 120.0f;        // Top boundary
-    playground[index(N - 1, i, N)] = 130.0f;    // Bottom boundary
+    playground[index(0, i, N)] = 120.0f;
+    playground[index(N - 1, i, N)] = 130.0f;
   }
   for (unsigned int i = 1; i < N - 1; i++) {
-    playground[index(i, 0, N)] = 70.0f;         // Left boundary
-    playground[index(i, N - 1, N)] = 70.0f;     // Right boundary
+    playground[index(i, 0, N)] = 70.0f;
+    playground[index(i, N - 1, N)] = 70.0f;
   }
   
   float *playground_cpu = NULL;

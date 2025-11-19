@@ -17,14 +17,15 @@ MODE=$4
 if [ -z "$N" ] || [ -z "$NUM_ITERS" ]; then
 	echo "Usage: $0 <N> <iterations> [num_devices] [mode]"
 	echo "  N: Grid size (N×N matrix, e.g., 1000)"
-	echo "  iterations: Number of iterations (e.g., 100)"
+	echo "  iterations: Number of iterations (e.g., 100 or 150)"
 	echo "  num_devices: Number of GPUs (optional, default=1 for single-GPU)"
 	echo "  mode: 0 = GPU only, 1 = GPU + CPU verification (optional, default=0)"
 	echo ""
 	echo "Examples:"
 	echo "  $0 1000 100          # Single GPU, 1000×1000 grid, 100 iterations"
+	echo "  $0 1000 150          # Single GPU, 1000×1000 grid, 150 iterations"
 	echo "  $0 1000 100 2        # Multi-GPU (2 GPUs), mode 0"
-	echo "  $0 1000 100 2 1      # Multi-GPU (2 GPUs), with verification"
+	echo "  $0 1000 150 2 1      # Multi-GPU (2 GPUs), 150 iterations, with verification"
 	exit 1
 fi
 

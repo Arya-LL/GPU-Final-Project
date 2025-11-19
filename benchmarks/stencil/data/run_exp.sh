@@ -9,7 +9,7 @@ MULTI_SRC="../src/multiheatdist.cu"
 MULTI_OUT="../src/multiheatdist"
 
 GRID_SIZES=(1000 5000 10000 20000 30000)
-NUM_ITERS=(10 20 50 100)
+NUM_ITERS=(10 20 50 100 150)
 
 OUTPUT_CSV="results.csv"
 
