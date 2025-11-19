@@ -2,11 +2,11 @@
 
 FLAGS=(-Xptxas -v -arch=compute_70 -code=sm_70) # For cims server(cuda3)
 
-SINGLE_SRC="heatdist.cu"
-SINGLE_OUT="heatdist"
+SINGLE_SRC="heatdist_single_gpu.cu"
+SINGLE_OUT="heatdist_single_gpu"
 
-MULTI_SRC="multiheatdist.cu"
-MULTI_OUT="multiheatdist"
+MULTI_SRC="heatdist_multi_gpu.cu"
+MULTI_OUT="heatdist_multi_gpu"
 
 N=$1
 NUM_ITERS=$2

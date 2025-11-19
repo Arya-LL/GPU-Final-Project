@@ -319,8 +319,8 @@ void multi_gpu_heat_dist(float *playground, unsigned int N,
   const clock_t end = clock();
   
   printf("Multi-GPU Heat Distribution\n");
-  printf("Time elapsed for %u iterations with %u×%u grid: %.3f seconds\n",
-         iterations, N, N, (double)(end - start) / CLOCKS_PER_SEC);
+  printf("Time elapsed for %u iterations with %u×%u grid on %d GPUs: %.3f seconds\n",
+         iterations, N, N, num_gpus, (double)(end - start) / CLOCKS_PER_SEC);
   
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));

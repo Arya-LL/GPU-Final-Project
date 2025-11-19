@@ -71,7 +71,7 @@ int main(int argc, char * argv[])
 
   switch(type_of_device)
   {
-	case 0: printf("GPU version:\n");
+	case 0: printf("Single-GPU Heat Distribution\n");
 			start = clock();
 			gpu_heat_dist(playground, N, iterations); 
 			cudaDeviceSynchronize();
@@ -107,7 +107,8 @@ int main(int argc, char * argv[])
   
   if (type_of_device == 0) {
     time_taken = ((double)(end - start))/ CLOCKS_PER_SEC;
-    printf("Time taken = %lf\n", time_taken);
+    printf("Time elapsed for %u iterations with %u×%u grid: %.3f seconds\n",
+           iterations, N, N, time_taken);
   }
   
   free(playground);
