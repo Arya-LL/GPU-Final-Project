@@ -8,7 +8,7 @@ SINGLE_OUT="../src/cg_single_gpu"
 MULTI_SRC="../src/cg_multi_gpu.cu"
 MULTI_OUT="../src/cg_multi_gpu"
 
-NUM_LENGTHS=(100 500 1000)
+NUM_LENGTHS=(64 128 256 512 768)
 NUM_ITERS=(10 20 50)
 
 OUTPUT_CSV="results.csv"

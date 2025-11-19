@@ -17,9 +17,12 @@ static void cudaCheck(const cudaError_t err, const char *file, const int line) {
 
 #define CUDA_CHECK(call) cudaCheck(call, __FILE__, __LINE__)
 
-__global__ void spMV(const float *__restrict__ p, float *__restrict__ Ap,
-                     float *__restrict__ partial_pAp, int N, int N3, int offset,
-                     int local_N);
+__global__ void spMV(const float *__restrict__ p,
+                     const float *__restrict__ front_layer,
+                     const float *__restrict__ back_layer,
+                     float *__restrict__ Ap, float *__restrict__ partial_pAp,
+                     int N, int Nxy, int N3, int global_start, int global_end,
+                     int offset, int local_N);
 
 __global__ void update_xr(float *__restrict__ x, float *__restrict__ r,
                           const float *__restrict__ p,
@@ -39,7 +42,7 @@ static float dot_partial(const float *u, const float *v, float *partial_h,
 
 int main(int argc, char *argv[]) {
   if (argc < 3 || argc > 4) {
-    printf("Usage: %s N iters [device]\n", argv[0]);
+    printf("Usage: %s N iters [num_gpus]\n", argv[0]);
     printf("N: Size of square grid in one of the three dimensions (N > 0)\n");
     printf("iters: Number of iterations (iters > 0)\n");
     printf("device: GPU device to use (optional, default=0)\n");
@@ -51,12 +54,13 @@ int main(int argc, char *argv[]) {
     printf("1D size must be positive.\n");
     return 1;
   }
-  long long N3_l = N * N * N;
+  long long N3_l = 1ll * N * N * N;
   if (N3_l > INT_MAX) {
     printf("Grid too large: N^3 exceeds INT_MAX.\n");
     return 1;
   }
   int N3 = (int)N3_l;
+  int Nxy = N * N;
 
   const int num_iterations = atoi(argv[2]);
   if (num_iterations <= 0) {
@@ -84,26 +88,30 @@ int main(int argc, char *argv[]) {
   const size_t size_bytes = N3 * sizeof(float);
 
   auto x_h = (float *)malloc(size_bytes);
-  auto b_h = (float *)malloc(size_bytes);
   auto r_h = (float *)malloc(size_bytes);
   auto p_h = (float *)malloc(size_bytes);
 
-  if (!x_h || !b_h || !r_h || !p_h) {
+  if (!x_h || !r_h || !p_h) {
     printf("Host alloc fail\n");
     exit(1);
   }
 
   for (int i = 0; i < N3; i++) {
     x_h[i] = 0;
-    b_h[i] = 1;
     r_h[i] = 1;
     p_h[i] = 1;
   }
 
   // Calculate partition sizes
-  const auto gpu_offsets = (int *)malloc((num_gpus + 1) * sizeof(int));
-  for (int g = 0; g <= num_gpus; g++) {
-    gpu_offsets[g] = (g * N3) / num_gpus;
+  int *k_start = (int *)malloc(num_gpus * sizeof(int));
+  int *k_end = (int *)malloc(num_gpus * sizeof(int));
+  int *local_N = (int *)malloc(num_gpus * sizeof(int));
+
+  for (int g = 0; g < num_gpus; g++) {
+    k_start[g] = (g * N) / num_gpus;
+    k_end[g] = ((g + 1) * N) / num_gpus - 1;
+    int local_k = k_end[g] - k_start[g] + 1;
+    local_N[g] = local_k * Nxy;
   }
 
   // Per-GPU device arrays
@@ -115,55 +123,102 @@ int main(int argc, char *argv[]) {
   float **partial_h = (float **)malloc(num_gpus * sizeof(float *));
   int *blocks = (int *)malloc(num_gpus * sizeof(int));
 
+  // For Halo
+  float **front_layer_d = (float **)malloc(num_gpus * sizeof(float *));
+  float **back_layer_d = (float **)malloc(num_gpus * sizeof(float *));
+
   const int threads = THREADS_PER_BLOCK;
   // Allocate and initialize per-GPU data
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
 
-    const int local_N = gpu_offsets[g + 1] - gpu_offsets[g];
-    const size_t local_bytes = local_N * sizeof(float);
+    const size_t local_bytes = local_N[g] * sizeof(float);
     CUDA_CHECK(cudaMalloc((void **)&x_d[g], local_bytes));
     CUDA_CHECK(cudaMalloc((void **)&r_d[g], local_bytes));
     CUDA_CHECK(cudaMalloc((void **)&p_d[g], local_bytes));
     CUDA_CHECK(cudaMalloc((void **)&Ap_d[g], local_bytes));
 
-    CUDA_CHECK(cudaMemcpy(x_d[g], &x_h[gpu_offsets[g]], local_bytes,
+    size_t global_offset = (size_t)k_start[g] * Nxy;
+    CUDA_CHECK(cudaMemcpy(x_d[g], &x_h[global_offset], local_bytes,
                           cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMemcpy(r_d[g], &r_h[gpu_offsets[g]], local_bytes,
+    CUDA_CHECK(cudaMemcpy(r_d[g], &r_h[global_offset], local_bytes,
                           cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMemcpy(p_d[g], &p_h[gpu_offsets[g]], local_bytes,
+    CUDA_CHECK(cudaMemcpy(p_d[g], &p_h[global_offset], local_bytes,
                           cudaMemcpyHostToDevice));
 
-    blocks[g] = (local_N + threads - 1) / threads;
+    blocks[g] = (local_N[g] + threads - 1) / threads;
     CUDA_CHECK(cudaMalloc((void **)&partial_d[g], blocks[g] * sizeof(float)));
     partial_h[g] = (float *)malloc(blocks[g] * sizeof(float));
     if (!partial_h[g]) {
       printf("Host allocation failed for partial_h on GPU %d.\n", g);
       return 1;
     }
+
+    CUDA_CHECK(cudaMalloc((void **)&front_layer_d[g], Nxy * sizeof(float)));
+    CUDA_CHECK(cudaMalloc((void **)&back_layer_d[g], Nxy * sizeof(float)));
+  }
+
+  // peer to peer access
+  for (int g = 0; g < num_gpus; g++) {
+    CUDA_CHECK(cudaSetDevice(g));
+    for (int h = 0; h < num_gpus; h++) {
+      if (g == h)
+        continue;
+      int canAccessPeer = 0;
+      CUDA_CHECK(cudaDeviceCanAccessPeer(&canAccessPeer, g, h));
+      if (canAccessPeer) {
+        cudaError_t err = cudaDeviceEnablePeerAccess(h, 0);
+        if (err != cudaErrorPeerAccessAlreadyEnabled) {
+          CUDA_CHECK(err);
+        } else {
+          cudaGetLastError();
+        }
+      }
+    }
   }
 
   size_t sharedMem = THREADS_PER_BLOCK * sizeof(float);
+  size_t plane_bytes = (size_t)Nxy * sizeof(float);
 
   // initializing residual
   float rTr = 0;
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
-    int local_N = gpu_offsets[g + 1] - gpu_offsets[g];
-    rTr += dot_partial(r_d[g], r_d[g], partial_h[g], partial_d[g], local_N,
+    rTr += dot_partial(r_d[g], r_d[g], partial_h[g], partial_d[g], local_N[g],
                        blocks[g], threads);
   }
 
   const clock_t start = clock();
 
   for (int iter = 0; iter < num_iterations; iter++) {
+    for (int g = 0; g < num_gpus; g++) {
+      CUDA_CHECK(cudaSetDevice(g));
+      // sending borders of halos
+      if (g == 0) {
+        CUDA_CHECK(cudaMemset(front_layer_d[g], 0, plane_bytes));
+      }
+      if (g == num_gpus - 1) {
+        CUDA_CHECK(cudaMemset(back_layer_d[g], 0, plane_bytes));
+      }
+      if (g > 0) {
+        CUDA_CHECK(cudaMemcpyPeer(front_layer_d[g], g,
+                                  p_d[g - 1] + (local_N[g - 1] - Nxy), g - 1,
+                                  plane_bytes));
+      }
+      if (g < num_gpus - 1) {
+        CUDA_CHECK(
+            cudaMemcpyPeer(back_layer_d[g], g, p_d[g + 1], g + 1, plane_bytes));
+      }
+    }
+
     float pAp = 0;
     for (int g = 0; g < num_gpus; g++) {
       CUDA_CHECK(cudaSetDevice(g));
-      int local_N = gpu_offsets[g + 1] - gpu_offsets[g];
       // applying stencil
-      spMV<<<blocks[g], threads, sharedMem>>>(p_d[g], Ap_d[g], partial_d[g], N, N3,
-                                   gpu_offsets[g], local_N);
+      int offset = k_start[g] * Nxy;
+      spMV<<<blocks[g], threads, sharedMem>>>(
+          p_d[g], front_layer_d[g], back_layer_d[g], Ap_d[g], partial_d[g], N,
+          Nxy, N3, k_start[g], k_end[g], offset, local_N[g]);
       CUDA_CHECK(cudaGetLastError());
     }
 
@@ -180,9 +235,8 @@ int main(int argc, char *argv[]) {
 
     for (int g = 0; g < num_gpus; g++) {
       CUDA_CHECK(cudaSetDevice(g));
-      int local_N = gpu_offsets[g + 1] - gpu_offsets[g];
       update_xr<<<blocks[g], threads, sharedMem>>>(
-          x_d[g], r_d[g], p_d[g], Ap_d[g], partial_d[g], alpha, local_N);
+          x_d[g], r_d[g], p_d[g], Ap_d[g], partial_d[g], alpha, local_N[g]);
       CUDA_CHECK(cudaGetLastError());
     }
 
@@ -201,8 +255,7 @@ int main(int argc, char *argv[]) {
 
     for (int g = 0; g < num_gpus; g++) {
       CUDA_CHECK(cudaSetDevice(g));
-      int local_N = gpu_offsets[g + 1] - gpu_offsets[g];
-      update_p<<<blocks[g], threads>>>(p_d[g], r_d[g], beta, local_N);
+      update_p<<<blocks[g], threads>>>(p_d[g], r_d[g], beta, local_N[g]);
       CUDA_CHECK(cudaGetLastError());
     }
   }
@@ -216,9 +269,9 @@ int main(int argc, char *argv[]) {
 
   for (int g = 0; g < num_gpus; g++) {
     CUDA_CHECK(cudaSetDevice(g));
-    int local_N = gpu_offsets[g + 1] - gpu_offsets[g];
-    size_t local_size_bytes = (size_t)local_N * sizeof(float);
-    CUDA_CHECK(cudaMemcpy(&x_h[gpu_offsets[g]], x_d[g], local_size_bytes,
+    size_t local_size_bytes = (size_t)local_N[g] * sizeof(float);
+    size_t global_offset = (size_t)k_start[g] * Nxy;
+    CUDA_CHECK(cudaMemcpy(&x_h[global_offset], x_d[g], local_size_bytes,
                           cudaMemcpyDeviceToHost));
   }
 
@@ -234,6 +287,8 @@ int main(int argc, char *argv[]) {
     CUDA_CHECK(cudaFree(p_d[g]));
     CUDA_CHECK(cudaFree(Ap_d[g]));
     CUDA_CHECK(cudaFree(partial_d[g]));
+    CUDA_CHECK(cudaFree(front_layer_d[g]));
+    CUDA_CHECK(cudaFree(back_layer_d[g]));
     free(partial_h[g]);
   }
 
@@ -244,21 +299,28 @@ int main(int argc, char *argv[]) {
   free(partial_d);
   free(partial_h);
   free(x_h);
-  free(b_h);
   free(r_h);
   free(p_h);
+  free(k_start);
+  free(k_end);
+  free(local_N);
+  free(front_layer_d);
+  free(back_layer_d);
+  free(blocks);
 
   return 0;
 }
 
-__global__ void spMV(const float *__restrict__ p, float *__restrict__ Ap,
-                     float *__restrict__ partial_pAp, int N, int N3, int offset,
-                     int local_N) {
+__global__ void spMV(const float *__restrict__ p,
+                     const float *__restrict__ front_layer,
+                     const float *__restrict__ back_layer,
+                     float *__restrict__ Ap, float *__restrict__ partial_pAp,
+                     int N, int Nxy, int N3, int global_start, int global_end,
+                     int offset, int local_N) {
   extern __shared__ float cache[];
 
   const int local_tid = blockIdx.x * blockDim.x + threadIdx.x;
   const int lane = threadIdx.x;
-  const int Nxy = N * N;
 
   float local_sum = 0;
 
@@ -286,9 +348,17 @@ __global__ void spMV(const float *__restrict__ p, float *__restrict__ Ap,
     float up = (j > 0) ? fetch_local(global_idx - N) : 0;
     float down = (j < N - 1) ? fetch_local(global_idx + N) : 0;
 
-    float front = (k > 0) ? fetch_local(global_idx - Nxy) : 0;
-    float back = (k < N - 1) ? fetch_local(global_idx + Nxy) : 0;
+    float front = 0;
+    float back = 0;
 
+    if (k > 0) {
+      front = (k - 1 >= global_start) ? fetch_local(global_idx - Nxy)
+                                      : front_layer[j * N + i];
+    }
+    if (k < N - 1) {
+      back = (k + 1 <= global_end) ? fetch_local(global_idx + Nxy)
+                                   : back_layer[j * N + i];
+    }
     float Ap_val = 6.0f * center - left - right - down - up - back - front;
 
     Ap[local_tid] = Ap_val;
@@ -388,8 +458,9 @@ __global__ void dot_partial_device(const float *__restrict__ u,
   }
 }
 
-static float dot_partial(const float *u, const float *v, float *partial_h, float *partial_d,
-                         int local_N, int blocks, int threads) {
+static float dot_partial(const float *u, const float *v, float *partial_h,
+                         float *partial_d, int local_N, int blocks,
+                         int threads) {
   size_t shmem = threads * sizeof(float);
   dot_partial_device<<<blocks, threads, shmem>>>(u, v, partial_d, local_N);
   CUDA_CHECK(cudaGetLastError());
@@ -403,4 +474,3 @@ static float dot_partial(const float *u, const float *v, float *partial_h, float
   }
   return sum;
 }
-
