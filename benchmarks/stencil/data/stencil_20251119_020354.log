@@ -1,0 +1,1200 @@
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid: 0.005 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid: 0.017 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid on 2 GPUs: 0.311 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid: 0.005 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid: 0.006 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid on 2 GPUs: 0.202 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid on 2 GPUs: 0.203 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 1000×1000 grid on 2 GPUs: 0.200 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid: 0.008 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid: 0.007 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid on 2 GPUs: 0.208 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid: 0.007 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid: 0.009 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid on 2 GPUs: 0.207 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid on 2 GPUs: 0.210 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 1000×1000 grid on 2 GPUs: 0.208 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid: 0.018 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid: 0.097 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid on 2 GPUs: 0.228 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid: 0.014 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid: 0.019 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid on 2 GPUs: 0.460 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid on 2 GPUs: 0.445 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 1000×1000 grid on 2 GPUs: 0.458 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid: 0.025 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid: 0.191 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid on 2 GPUs: 0.257 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid: 0.033 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid: 0.191 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid on 2 GPUs: 0.291 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid on 2 GPUs: 0.262 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 1000×1000 grid on 2 GPUs: 0.261 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid: 0.036 seconds
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid: 0.049 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid on 2 GPUs: 0.295 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid: 0.035 seconds
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid: 0.049 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid on 2 GPUs: 0.294 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid on 2 GPUs: 0.293 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 1000×1000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 1000×1000 grid on 2 GPUs: 0.292 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid: 0.076 seconds
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid: 0.077 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid on 2 GPUs: 0.323 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid: 0.059 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid: 0.093 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid on 2 GPUs: 0.323 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid on 2 GPUs: 0.249 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 5000×5000 grid on 2 GPUs: 0.252 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid: 0.066 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid: 0.065 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid on 2 GPUs: 0.260 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid: 0.065 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid: 0.065 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid on 2 GPUs: 0.324 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid on 2 GPUs: 0.256 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 5000×5000 grid on 2 GPUs: 0.260 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid: 0.088 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid: 0.091 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid on 2 GPUs: 0.281 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid: 0.084 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid: 0.185 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid on 2 GPUs: 0.505 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid on 2 GPUs: 0.509 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 5000×5000 grid on 2 GPUs: 0.293 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid: 0.125 seconds
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid: 0.134 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid on 2 GPUs: 0.322 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid: 0.124 seconds
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid: 0.135 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid on 2 GPUs: 0.324 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid on 2 GPUs: 0.323 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 5000×5000 grid on 2 GPUs: 0.325 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid: 0.162 seconds
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid: 0.180 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid on 2 GPUs: 0.447 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid: 0.160 seconds
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid: 0.177 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid on 2 GPUs: 0.964 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid on 2 GPUs: 0.980 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 5000×5000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 5000×5000 grid on 2 GPUs: 0.369 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid: 0.211 seconds
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid: 0.234 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid on 2 GPUs: 0.385 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid: 0.212 seconds
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid: 0.222 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid on 2 GPUs: 0.388 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid on 2 GPUs: 0.385 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 10000×10000 grid on 2 GPUs: 0.392 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid: 0.270 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid: 0.278 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid on 2 GPUs: 0.509 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid: 0.234 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid: 0.230 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid on 2 GPUs: 0.401 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid on 2 GPUs: 0.396 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 10000×10000 grid on 2 GPUs: 0.436 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid: 0.304 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid: 0.302 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid on 2 GPUs: 0.445 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid: 0.302 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid: 0.302 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid on 2 GPUs: 0.658 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid on 2 GPUs: 0.666 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 10000×10000 grid on 2 GPUs: 0.475 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid: 0.410 seconds
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid: 0.418 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid on 2 GPUs: 0.510 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid: 0.415 seconds
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid: 0.414 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid on 2 GPUs: 0.519 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid on 2 GPUs: 0.683 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 10000×10000 grid on 2 GPUs: 0.930 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid: 0.507 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid: 0.800 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid on 2 GPUs: 0.584 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid: 0.527 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid: 0.746 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid on 2 GPUs: 0.586 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid on 2 GPUs: 0.588 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 10000×10000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 10000×10000 grid on 2 GPUs: 0.586 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid: 0.486 seconds
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid: 0.501 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid on 2 GPUs: 0.726 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid: 0.503 seconds
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid: 0.475 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid on 2 GPUs: 0.613 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid on 2 GPUs: 0.624 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 15000×15000 grid on 2 GPUs: 0.621 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid: 0.541 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid: 0.560 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid on 2 GPUs: 0.736 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid: 0.533 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid: 0.649 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid on 2 GPUs: 0.643 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid on 2 GPUs: 0.635 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 15000×15000 grid on 2 GPUs: 0.636 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid: 0.711 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid: 0.900 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid on 2 GPUs: 0.933 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid: 0.720 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid: 0.731 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid on 2 GPUs: 0.736 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid on 2 GPUs: 0.706 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 15000×15000 grid on 2 GPUs: 0.703 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid: 0.981 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid: 1.565 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid on 2 GPUs: 0.853 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid: 0.997 seconds
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid: 1.014 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid on 2 GPUs: 0.857 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid on 2 GPUs: 0.814 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 15000×15000 grid on 2 GPUs: 1.206 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid: 1.262 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid: 1.566 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid on 2 GPUs: 0.941 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid: 1.277 seconds
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid: 1.321 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid on 2 GPUs: 0.937 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid on 2 GPUs: 1.507 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 15000×15000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 15000×15000 grid on 2 GPUs: 1.149 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid: 0.853 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid: 0.951 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid on 2 GPUs: 0.938 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid: 0.886 seconds
+Single-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid: 0.930 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid on 2 GPUs: 1.024 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid on 2 GPUs: 0.938 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 10
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 10 iterations with 20000×20000 grid on 2 GPUs: 0.973 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid: 0.979 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid: 1.108 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid on 2 GPUs: 1.076 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid: 0.961 seconds
+Single-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid: 0.988 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid on 2 GPUs: 0.983 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid on 2 GPUs: 1.115 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 20
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 20 iterations with 20000×20000 grid on 2 GPUs: 0.983 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid: 1.262 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid: 1.275 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid on 2 GPUs: 1.114 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid: 1.602 seconds
+Single-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid: 1.619 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid on 2 GPUs: 1.115 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid on 2 GPUs: 1.115 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 50
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 50 iterations with 20000×20000 grid on 2 GPUs: 1.112 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid: 1.740 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid: 2.116 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid on 2 GPUs: 1.340 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid: 1.771 seconds
+Single-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid: 1.804 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid on 2 GPUs: 1.941 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid on 2 GPUs: 1.336 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 100
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 100 iterations with 20000×20000 grid on 2 GPUs: 1.335 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid: 2.222 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid: 2.664 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid on 2 GPUs: 1.589 seconds
+
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid: 2.240 seconds
+Single-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid: 2.282 seconds
+
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid on 2 GPUs: 1.588 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid on 2 GPUs: 2.412 seconds
+
+Multi-GPU Heat Distribution Simulation
+Using 2 GPU(s) for computation
+Grid size: 20000×20000
+Iterations: 150
+Multi-GPU version:
+Using P2P (device-to-device) access between GPUs
+Multi-GPU Heat Distribution
+Time elapsed for 150 iterations with 20000×20000 grid on 2 GPUs: 1.566 seconds
+
