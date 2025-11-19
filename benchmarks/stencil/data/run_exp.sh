@@ -84,7 +84,6 @@ for grid_size in "${GRID_SIZES[@]}"; do
 
             # Wait for both to complete
             wait
-            sleep 2
 
             echo "Multi GPU (2 devices): GridSize=$grid_size, Iters=$iters, Run=$run"
             multi_time=$( { time ./$MULTI_OUT "$grid_size" "$iters" 0 2 >> "$LOG_FILE" 2>&1; } 2>&1 )
