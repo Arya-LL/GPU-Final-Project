@@ -9,9 +9,9 @@ in how to compile, run, and contains python script to generate plots
 /Data:  Contains all csv file from our complete benchmark runs
 /Plots: Contains all our plots
 
-predictiveModel.py: Contains python code of our predictive model, and generates plots 
-                    Reading csv data
-
+predictiveModel.py: Contains python code of our predictive model, Reading csv data, 
+                    and generates plots 
+                    
 plothepers.py: Helps makes pretty plots
 
 
